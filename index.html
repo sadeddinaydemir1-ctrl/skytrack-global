@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkyTrack Global - Havaalanı Uçuş Takip Sistemi</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ÜST MENÜ -->
+  <header>
+    <nav class="navbar">
+      <div class="logo">✈ SkyTrack Global</div>
+
+      <ul class="menu" id="menu">
+        <li><a href="#anasayfa">Ana Sayfa</a></li>
+        <li><a href="#ucuslar">Uçuşlar</a></li>
+        <li><a href="#pano">Pano</a></li>
+        <li><a href="#bagaj">Bagaj</a></li>
+        <li><a href="#pnr">PNR</a></li>
+        <li><a href="#rotalar">Rotalar</a></li>
+        <li><a href="#iletisim">İletişim</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <span class="live-time" id="liveTime">Saat yükleniyor...</span>
+        <button class="settings-btn" onclick="ayarPaneliAcKapat()">⚙ Arayüz</button>
+        <button class="menu-btn" onclick="menuAcKapat()">☰</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- SAĞDAN AÇILAN ARAYÜZ AYAR PANELİ -->
+  <aside class="settings-panel" id="settingsPanel">
+    <div class="settings-header">
+      <h3>Arayüz Ayarları</h3>
+      <button onclick="ayarPaneliAcKapat()">✕</button>
+    </div>
+
+    <div class="setting-group">
+      <h4>Tema</h4>
+      <button onclick="temaDegistir('dark')">Koyu Tema</button>
+      <button onclick="temaDegistir('light')">Açık Tema</button>
+    </div>
+
+    <div class="setting-group">
+      <h4>Arka Plan</h4>
+      <button onclick="arkaPlanDegistir('navy')">Lacivert</button>
+      <button onclick="arkaPlanDegistir('black')">Siyah</button>
+      <button onclick="arkaPlanDegistir('purple')">Mor</button>
+    </div>
+
+    <div class="setting-group">
+      <h4>Vurgu Rengi</h4>
+      <button onclick="vurguDegistir('blue')">Mavi</button>
+      <button onclick="vurguDegistir('green')">Yeşil</button>
+      <button onclick="vurguDegistir('orange')">Turuncu</button>
+    </div>
+
+    <div class="setting-group">
+      <h4>Yazı Boyutu</h4>
+      <button onclick="yaziBoyutuDegistir('normal')">Normal</button>
+      <button onclick="yaziBoyutuDegistir('large')">Büyük</button>
+    </div>
+
+    <div class="setting-group">
+      <h4>Kart Stili</h4>
+      <button onclick="kartStiliDegistir('normal')">Standart</button>
+      <button onclick="kartStiliDegistir('glass')">Cam Efektli</button>
+    </div>
+
+    <button class="reset-btn" onclick="ayarlariSifirla()">Ayarları Sıfırla</button>
+  </aside>
+
+  <!-- ANA SAYFA -->
+  <section id="anasayfa" class="hero">
+    <div class="hero-content">
+      <span class="hero-badge">Canlı Yolcu Bilgilendirme Paneli</span>
+      <h1>SkyTrack Global</h1>
+      <h2>Havaalanı Uçuş Takip Sistemi</h2>
+      <p>
+        Gelen ve giden uçuşları, kapı bilgilerini, terminal durumlarını,
+        bagaj bantlarını ve yolcu bilgilendirmelerini tek ekrandan takip edin.
+      </p>
+
+      <div class="hero-buttons">
+        <a href="#ucuslar" class="primary-btn">Uçuşları Gör</a>
+        <a href="#pnr" class="secondary-btn">PNR Sorgula</a>
+      </div>
+    </div>
+
+    <div class="system-card">
+      <h3>Canlı Sistem</h3>
+      <p><strong>Son Güncelleme:</strong> <span id="lastUpdate">Yükleniyor...</span></p>
+      <p><strong>Aktif Uçuş:</strong> 128</p>
+      <p><strong>Açık Kapı:</strong> 42</p>
+      <p><strong>Bağlantılı Ülke:</strong> 32</p>
+    </div>
+  </section>
+
+  <!-- İSTATİSTİKLER -->
+  <section class="stats">
+    <div class="stat-box">
+      <h2>128+</h2>
+      <p>Günlük Uçuş</p>
+    </div>
+    <div class="stat-box">
+      <h2>42</h2>
+      <p>Aktif Kapı</p>
+    </div>
+    <div class="stat-box">
+      <h2>18</h2>
+      <p>Havayolu</p>
+    </div>
+    <div class="stat-box">
+      <h2>96%</h2>
+      <p>Zamanında Kalkış</p>
+    </div>
+    <div class="stat-box">
+      <h2>32</h2>
+      <p>Ülke Bağlantısı</p>
+    </div>
+  </section>
+
+  <!-- UÇUŞ TAKİP PANELİ -->
+  <section id="ucuslar" class="flights-section">
+    <div class="section-title">
+      <span>Global Panel</span>
+      <h2>Global Uçuş Takip Paneli</h2>
+      <p>
+        Uçuş numarası, şehir, havayolu, kıta veya uçuş durumuna göre arama yapabilirsiniz.
+      </p>
+    </div>
+
+    <input 
+      type="text" 
+      id="aramaKutusu" 
+      placeholder="Uçuş no, şehir, havayolu, durum veya kıta ara..."
+      onkeyup="ucusAra()"
+    >
+
+    <div class="filter-buttons">
+      <button onclick="filtrele('tum')">Tümü</button>
+      <button onclick="filtrele('gelen')">Gelen</button>
+      <button onclick="filtrele('giden')">Giden</button>
+      <button onclick="filtrele('zamanında')">Zamanında</button>
+      <button onclick="filtrele('gecikmeli')">Gecikmeli</button>
+      <button onclick="filtrele('biniş başladı')">Biniş Başladı</button>
+      <button onclick="filtrele('kapı açıldı')">Kapı Açıldı</button>
+      <button onclick="filtrele('avrupa')">Avrupa</button>
+      <button onclick="filtrele('asya')">Asya</button>
+      <button onclick="filtrele('amerika')">Amerika</button>
+      <button onclick="filtrele('afrika')">Afrika</button>
+      <button onclick="filtrele('orta doğu')">Orta Doğu</button>
+    </div>
+
+    <p id="noResult" class="no-result">Aradığınız kritere uygun uçuş bulunamadı.</p>
+
+    <div class="flight-list" id="flightList">
+
+      <div class="flight-card" data-type="giden" data-status="biniş başladı" data-continent="amerika">
+        <div class="flight-top">
+          <h3>TK1907</h3>
+          <span class="status boarding">Biniş Başladı</span>
+        </div>
+        <p class="route">İstanbul → New York</p>
+        <p class="airline">Turkish Airlines</p>
+        <p><strong>Saat:</strong> 18:20</p>
+        <p><strong>Terminal:</strong> Dış Hatlar</p>
+        <p><strong>Kapı:</strong> A18</p>
+        <p><strong>Bagaj:</strong> Bant 7</p>
+        <p><strong>Kıta:</strong> Amerika</p>
+        <button class="detail-btn" onclick="detayGoster('TK1907','Turkish Airlines','İstanbul → New York','Amerika','Dış Hatlar','A18','Bant 7','10 saat 45 dakika','Biniş Başladı','78')">Detayları Gör</button>
+      </div>
+
+      <div class="flight-card" data-type="gelen" data-status="zamanında" data-continent="avrupa">
+        <div class="flight-top">
+          <h3>XQ7712</h3>
+          <span class="status on-time">Zamanında</span>
+        </div>
+        <p class="route">Berlin → Antalya</p>
+        <p class="airline">SunExpress</p>
+        <p><strong>Saat:</strong> 17:45</p>
+        <p><strong>Terminal:</strong> Dış Hatlar</p>
+        <p><strong>Kapı:</strong> D02</p>
+        <p><strong>Bagaj:</strong> Bant 4</p>
+        <p><strong>Kıta:</strong> Avrupa</p>
+        <button class="detail-btn" onclick="detayGoster('XQ7712','SunExpress','Berlin → Antalya','Avrupa','Dış Hatlar','D02','Bant 4','3 saat 20 dakika','Zamanında','62')">Detayları Gör</button>
+      </div>
+
+      <div class="flight-card" data-type="giden" data-status="zamanında" data-continent="asya">
+        <div class="flight-top">
+          <h3>QR318</h3>
+          <span class="status on-time">Zamanında</span>
+        </div>
+        <p class="route">Doha → Tokyo</p>
+        <p class="airline">Qatar Airways</p>
+        <p><strong>Saat:</strong> 19:05</p>
+        <p><strong>Terminal:</strong> Dış Hatlar</p>
+        <p><strong>Kapı:</strong> B16</p>
+        <p><strong>Bagaj:</strong> Bant 3</p>
+        <p><strong>Kıta:</strong> Asya</p>
+        <button class="detail-btn" onclick="detayGoster('QR318','Qatar Airways','Doha → Tokyo','Asya','Dış Hatlar','B16','Bant 3','9 saat 50 dakika','Zamanında','45')">Detayları Gör</button>
+      </div>
+
+      <div class="flight-card" data-type="giden" data-status="gecikmeli" data-continent="amerika">
+        <div class="flight-top">
+          <h3>EK215</h3>
+          <span class="status delayed">Gecikmeli</span>
+        </div>
+        <p class="route">Dubai → Los Angeles</p>
+        <p class="airline">Emirates</p>
+        <p><strong>Saat:</strong> 21:15</p>
+        <p><strong>Terminal:</strong> Dış Hatlar</p>
+        <p><strong>Kapı:</strong> D09</p>
+        <p><strong>Bagaj:</strong> Güncelleniyor</p>
+        <p><strong>Kıta:</strong> Amerika</p>
+        <button class="detail-btn" onclick="detayGoster('EK215','Emirates','Dubai → Los Angeles','Amerika','Dış Hatlar','D09','Güncelleniyor','16 saat 20 dakika','Gecikmeli','31')">Detayları Gör</button>
+      </div>
+
+      <div class="flight-card" data-type="gelen" data-status="zamanında" data-continent="avrupa">
+        <div class="flight-top">
+          <h3>BA680</h3>
+          <span class="status on-time">Zamanında</span>
+        </div>
+        <p class="route">Londra → İstanbul</p>
+        <p class="airline">British Airways</p>
+        <p><strong>Saat:</strong> 20:30</p>
+        <p><strong>Terminal:</strong> Dış Hatlar</p>
+        <p><strong>Kapı:</strong> C11</p>
+        <p><strong>Bagaj:</strong> Bant 5</p>
+        <p><strong>Kıta:</strong> Avrupa</p>
+        <button class="detail-btn" onclick="detayGoster('BA680','British Airways','Londra → İstanbul','Avrupa','Dış Hatlar','C11','Bant 5','4 saat 10 dakika','Zamanında','69')">Detayları Gör</button>
+      </div>
+
+      <div class="flight-card" data-type="gelen" data-status="zamanında" data-continent="avrupa">
+        <div class="flight-top">
+          <h3>AF1390</h3>
+          <span class="status on-time">Zamanında</span>
+        </div>
+        <p class="route">Paris → İstanbul</p>
+        <p class="airline">Air France</p>
+        <p><strong>Saat:</strong> 22:00</p>
+        <p><strong>Terminal:</strong> Dış Hatlar</p>
+        <p><strong>Kapı:</strong> A04</p>
+        <p><strong>Bagaj:</strong> Bant 4</p>
+        <p><strong>Kıta:</strong> Avrupa</p>
+        <button class="detail-btn" onclick="detayGoster('AF1390','Air France','Paris → İstanbul','Avrupa','Dış Hatlar','A04','Bant 4','3 saat 35 dakika','Zamanında','52')">Detayları Gör</button>
+      </div>
+
+      <div class="flight-card" data-type="giden" data-status="kapı açıldı" data-continent="asya">
+        <div class="flight-top">
+          <h3>SQ391</h3>
+          <span class="status boarding">Kapı Açıldı</span>
+        </div>
+        <p class="route">İstanbul → Singapur</p>
+        <p class="airline">Singapore Airlines</p>
+        <p><strong>Saat:</strong> 23:10</p>
+        <p><strong>Terminal:</strong> Dış Hatlar</p>
+        <p><strong>Kapı:</strong> E21</p>
+        <p><strong>Bagaj:</strong> Bant 6</p>
+        <p><strong>Kıta:</strong> Asya</p>
+        <button class="detail-btn" onclick="detayGoster('SQ391','Singapore Airlines','İstanbul → Singapur','Asya','Dış Hatlar','E21','Bant 6','10 saat 30 dakika','Kapı Açıldı','40')">Detayları Gör</button>
+      </div>
+
+      <div class="flight-card" data-type="gelen" data-status="zamanında" data-continent="avrupa">
+        <div class="flight-top">
+          <h3>LH1298</h3>
+          <span class="status on-time">Zamanında</span>
+        </div>
+        <p class="route">Münih → Antalya</p>
+        <p class="airline">Lufthansa</p>
+        <p><strong>Saat:</strong> 23:35</p>
+        <p><strong>Terminal:</strong> Dış Hatlar</p>
+        <p><strong>Kapı:</strong> C03</p>
+        <p><strong>Bagaj:</strong> Bant 2</p>
+        <p><strong>Kıta:</strong> Avrupa</p>
+        <button class="detail-btn" onclick="detayGoster('LH1298','Lufthansa','Münih → Antalya','Avrupa','Dış Hatlar','C03','Bant 2','3 saat 05 dakika','Zamanında','58')">Detayları Gör</button>
+      </div>
+
+      <div class="flight-card" data-type="giden" data-status="zamanında" data-continent="afrika">
+        <div class="flight-top">
+          <h3>MS746</h3>
+          <span class="status on-time">Zamanında</span>
+        </div>
+        <p class="route">İstanbul → Kahire</p>
+        <p class="airline">EgyptAir</p>
+        <p><strong>Saat:</strong> 00:10</p>
+        <p><strong>Terminal:</strong> Dış Hatlar</p>
+        <p><strong>Kapı:</strong> B02</p>
+        <p><strong>Bagaj:</strong> Bant 8</p>
+        <p><strong>Kıta:</strong> Afrika</p>
+        <button class="detail-btn" onclick="detayGoster('MS746','EgyptAir','İstanbul → Kahire','Afrika','Dış Hatlar','B02','Bant 8','2 saat 15 dakika','Zamanında','20')">Detayları Gör</button>
+      </div>
+
+      <div class="flight-card" data-type="gelen" data-status="gecikmeli" data-continent="afrika">
+        <div class="flight-top">
+          <h3>AT911</h3>
+          <span class="status delayed">Gecikmeli</span>
+        </div>
+        <p class="route">Casablanca → İstanbul</p>
+        <p class="airline">Royal Air Maroc</p>
+        <p><strong>Saat:</strong> 01:20</p>
+        <p><strong>Terminal:</strong> Dış Hatlar</p>
+        <p><strong>Kapı:</strong> A10</p>
+        <p><strong>Bagaj:</strong> Güncelleniyor</p>
+        <p><strong>Kıta:</strong> Afrika</p>
+        <button class="detail-btn" onclick="detayGoster('AT911','Royal Air Maroc','Casablanca → İstanbul','Afrika','Dış Hatlar','A10','Güncelleniyor','4 saat 40 dakika','Gecikmeli','12')">Detayları Gör</button>
+      </div>
+
+      <div class="flight-card" data-type="giden" data-status="kapı açıldı" data-continent="asya">
+        <div class="flight-top">
+          <h3>JL044</h3>
+          <span class="status boarding">Kapı Açıldı</span>
+        </div>
+        <p class="route">Tokyo → Londra</p>
+        <p class="airline">Japan Airlines</p>
+        <p><strong>Saat:</strong> 02:05</p>
+        <p><strong>Terminal:</strong> Dış Hatlar</p>
+        <p><strong>Kapı:</strong> F12</p>
+        <p><strong>Bagaj:</strong> Bant 1</p>
+        <p><strong>Kıta:</strong> Asya</p>
+        <button class="detail-btn" onclick="detayGoster('JL044','Japan Airlines','Tokyo → Londra','Asya','Dış Hatlar','F12','Bant 1','14 saat 10 dakika','Kapı Açıldı','33')">Detayları Gör</button>
+      </div>
+
+      <div class="flight-card" data-type="gelen" data-status="zamanında" data-continent="orta doğu">
+        <div class="flight-top">
+          <h3>SV264</h3>
+          <span class="status on-time">Zamanında</span>
+        </div>
+        <p class="route">Riyad → İstanbul</p>
+        <p class="airline">Saudia</p>
+        <p><strong>Saat:</strong> 03:25</p>
+        <p><strong>Terminal:</strong> Dış Hatlar</p>
+        <p><strong>Kapı:</strong> G05</p>
+        <p><strong>Bagaj:</strong> Bant 9</p>
+        <p><strong>Kıta:</strong> Orta Doğu</p>
+        <button class="detail-btn" onclick="detayGoster('SV264','Saudia','Riyad → İstanbul','Orta Doğu','Dış Hatlar','G05','Bant 9','4 saat 05 dakika','Zamanında','47')">Detayları Gör</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- CANLI UÇUŞ PANOSU -->
+  <section id="pano" class="flight-board">
+    <div class="section-title">
+      <span>Terminal Ekranı</span>
+      <h2>Canlı Havalimanı Uçuş Panosu</h2>
+      <p>Seçili uçuşların terminal, kapı ve durum bilgileri.</p>
+    </div>
+
+    <div class="board-update">Son güncelleme: <span id="boardUpdate">Yükleniyor...</span></div>
+
+    <div class="board-table">
+      <div class="board-row board-head">
+        <span>Uçuş No</span>
+        <span>Rota</span>
+        <span>Saat</span>
+        <span>Terminal</span>
+        <span>Kapı</span>
+        <span>Durum</span>
+      </div>
+
+      <div class="board-row">
+        <span>TK1907</span>
+        <span>İstanbul → New York</span>
+        <span>18:20</span>
+        <span>Dış Hatlar</span>
+        <span>A18</span>
+        <span class="board-status yellow">Biniş Başladı</span>
+      </div>
+
+      <div class="board-row">
+        <span>EK215</span>
+        <span>Dubai → Los Angeles</span>
+        <span>21:15</span>
+        <span>Dış Hatlar</span>
+        <span>D09</span>
+        <span class="board-status red">Gecikmeli</span>
+      </div>
+
+      <div class="board-row">
+        <span>SQ391</span>
+        <span>İstanbul → Singapur</span>
+        <span>23:10</span>
+        <span>Dış Hatlar</span>
+        <span>E21</span>
+        <span class="board-status yellow">Kapı Açıldı</span>
+      </div>
+
+      <div class="board-row">
+        <span>BA680</span>
+        <span>Londra → İstanbul</span>
+        <span>20:30</span>
+        <span>Dış Hatlar</span>
+        <span>C11</span>
+        <span class="board-status green">Zamanında</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- BAGAJ VE PNR -->
+  <section class="tools-grid">
+    <div id="bagaj" class="tool-card">
+      <h2>Bagaj Takip Sistemi</h2>
+      <p>Uçuş numaranızı girerek bagaj teslim bandı bilgisini görüntüleyin.</p>
+      <input type="text" id="bagajInput" placeholder="Örn: TK1907">
+      <button onclick="bagajSorgula()">Bagajı Sorgula</button>
+      <div class="result-box" id="bagajSonuc"></div>
+    </div>
+
+    <div id="pnr" class="tool-card">
+      <h2>PNR ve Bilet Sorgulama</h2>
+      <p>Örnek PNR kodları: SKY123, FLY456, AIR789</p>
+      <input type="text" id="pnrInput" placeholder="PNR kodunuzu giriniz">
+      <button onclick="pnrSorgula()">PNR Sorgula</button>
+      <div class="result-box" id="pnrSonuc"></div>
+    </div>
+  </section>
+
+  <!-- DÜNYA ROTALARI -->
+  <section id="rotalar" class="routes-section">
+    <div class="section-title">
+      <span>Global Ağ</span>
+      <h2>Dünya Rota Ağı</h2>
+      <p>SkyTrack Global üzerinde takip edilen kıtalar ve popüler uçuş noktaları.</p>
+    </div>
+
+    <div class="route-cards">
+      <div class="route-card">
+        <h3>🌍 Avrupa</h3>
+        <p>Berlin, Paris, Londra, Münih, Roma, Madrid, Amsterdam</p>
+      </div>
+
+      <div class="route-card">
+        <h3>🌏 Asya</h3>
+        <p>Tokyo, Singapur, Seul, Bangkok, Doha</p>
+      </div>
+
+      <div class="route-card">
+        <h3>🌎 Amerika</h3>
+        <p>New York, Los Angeles, Toronto</p>
+      </div>
+
+      <div class="route-card">
+        <h3>🌍 Afrika</h3>
+        <p>Kahire, Casablanca, Cape Town</p>
+      </div>
+
+      <div class="route-card">
+        <h3>🕌 Orta Doğu</h3>
+        <p>Dubai, Riyad, Doha</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- HAVA DURUMU -->
+  <section class="weather-section">
+    <div class="section-title">
+      <span>Varış Bilgileri</span>
+      <h2>Varış Noktası Hava Durumu</h2>
+      <p>Popüler destinasyonlar için örnek hava durumu bilgileri.</p>
+    </div>
+
+    <div class="weather-grid">
+      <div class="weather-card">☁️ <h3>New York</h3><p>18°C</p><span>Parçalı Bulutlu</span></div>
+      <div class="weather-card">🌧️ <h3>Tokyo</h3><p>26°C</p><span>Yağmurlu</span></div>
+      <div class="weather-card">☀️ <h3>Dubai</h3><p>34°C</p><span>Güneşli</span></div>
+      <div class="weather-card">🌥️ <h3>Berlin</h3><p>17°C</p><span>Bulutlu</span></div>
+      <div class="weather-card">☀️ <h3>Antalya</h3><p>28°C</p><span>Açık</span></div>
+      <div class="weather-card">🌧️ <h3>Londra</h3><p>15°C</p><span>Yağmurlu</span></div>
+    </div>
+  </section>
+
+  <!-- HİZMETLER -->
+  <section class="services">
+    <div class="section-title">
+      <span>Yolcu Hizmetleri</span>
+      <h2>Akıllı Havalimanı Hizmetleri</h2>
+    </div>
+
+    <div class="service-cards">
+      <div class="service-card"><h3>Uçuş Takibi</h3><p>Gelen ve giden uçuşları anlık olarak görüntüleyin.</p></div>
+      <div class="service-card"><h3>Kapı Bilgisi</h3><p>Uçuşların terminal ve kapı bilgilerini takip edin.</p></div>
+      <div class="service-card"><h3>Bagaj Takibi</h3><p>Bagaj teslim bantlarını uçuş numarasına göre sorgulayın.</p></div>
+      <div class="service-card"><h3>PNR Sorgulama</h3><p>Örnek PNR kodları ile bilet bilgisi simülasyonu yapın.</p></div>
+      <div class="service-card"><h3>Dünya Rotaları</h3><p>Kıtalara göre uçuş noktalarını inceleyin.</p></div>
+      <div class="service-card"><h3>Arayüz Ayarları</h3><p>Renk, tema, yazı boyutu ve kart stilini değiştirin.</p></div>
+    </div>
+  </section>
+
+  <!-- DUYURULAR VE GÜVENLİK -->
+  <section class="notice-section">
+    <div class="notice-card">
+      <h2>Duyurular</h2>
+      <ul>
+        <li>Dış hat yolcularının uçuştan en az 3 saat önce havalimanında olması önerilir.</li>
+        <li>EK215 uçuşunda yoğun hava trafiği nedeniyle gecikme yaşanmaktadır.</li>
+        <li>Terminal 2 güvenlik kontrol noktasında bakım çalışması yapılmaktadır.</li>
+        <li>Bagaj teslim alanında yolcuların ekranları takip etmesi rica olunur.</li>
+      </ul>
+    </div>
+
+    <div class="notice-card">
+      <h2>Güvenlik Bilgilendirmesi</h2>
+      <ul>
+        <li>Kimlik ve pasaport belgelerinizi hazır bulundurunuz.</li>
+        <li>Sıvı kısıtlamalarına dikkat ediniz.</li>
+        <li>Kapı kapanış saatlerini uçuş panosundan takip ediniz.</li>
+        <li>Şüpheli paketleri havalimanı personeline bildiriniz.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- İLETİŞİM -->
+  <section id="iletisim" class="contact">
+    <div class="section-title">
+      <span>Bilgi Talebi</span>
+      <h2>İletişim Formu</h2>
+      <p>Uçuş, bagaj veya PNR işlemleri hakkında bilgi talebi oluşturabilirsiniz.</p>
+    </div>
+
+    <form onsubmit="formGonder(event)">
+      <input type="text" placeholder="Adınız Soyadınız" required>
+      <input type="email" placeholder="E-posta Adresiniz" required>
+      <input type="text" placeholder="Uçuş Numaranız" required>
+
+      <select required>
+        <option value="">Konu Seçiniz</option>
+        <option>Uçuş Bilgisi</option>
+        <option>Bagaj Bilgisi</option>
+        <option>PNR Sorunu</option>
+        <option>Gecikme Bilgisi</option>
+        <option>Diğer</option>
+      </select>
+
+      <textarea placeholder="Mesajınız" required></textarea>
+      <button type="submit">Talebi Gönder</button>
+    </form>
+
+    <p id="formMesaji"></p>
+  </section>
+
+  <!-- MODAL -->
+  <div class="modal" id="flightModal">
+    <div class="modal-content">
+      <button class="close-modal" onclick="modalKapat()">✕</button>
+      <h2>Uçuş Detayları</h2>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2026 SkyTrack Global - Havaalanı Uçuş Takip ve Yolcu Bilgilendirme Sistemi</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
